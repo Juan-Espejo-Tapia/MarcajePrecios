@@ -49,7 +49,7 @@ fun ListaProductos(modifier: Modifier = Modifier) {
 
         for (producto in productos) {
             Text(text = producto.nombre, fontSize = 18.sp)
-            Text(text = "Precio: ${producto.precio} pesos")
+            Text(text = "Precio: ${producto.precioFormateado()}")
             Text(text = "Código: ${producto.codigoBarras}")
             Spacer(modifier = Modifier.height(12.dp))
         }
