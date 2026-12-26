@@ -2,10 +2,19 @@ package com.example.marcajeprecios.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val Purple80 = Color(0xFFD0BCFF)
-val PurpleGrey80 = Color(0xFFCCC2DC)
-val Pink80 = Color(0xFFEFB8C8)
+val VerdeSuper = Color(0xFF2E7D32)
+val VerdeOscuro = Color(0xFF1B5E20)
+val VerdeClaro = Color(0xFFC8E6C9)
+val VerdeMenta = Color(0xFF81C784)
 
-val Purple40 = Color(0xFF6650a4)
-val PurpleGrey40 = Color(0xFF625b71)
-val Pink40 = Color(0xFF7D5260)
+val Naranjo = Color(0xFFF57C00)
+val NaranjoClaro = Color(0xFFFFE0B2)
+val NaranjoSuave = Color(0xFFFFB74D)
+val CafeOscuro = Color(0xFF4E2600)
+
+val FondoClaro = Color(0xFFF4F7F1)
+val FondoOscuro = Color(0xFF111711)
+val SuperficieOscura = Color(0xFF1C241C)
+
+val Blanco = Color(0xFFFFFFFF)
+val Negro = Color(0xFF111111)
