@@ -1,0 +1,39 @@
+package com.example.marcajeprecios
+
+import android.content.ContentValues
+import android.content.Context
+
+class ProductoDAO(context: Context) {
+
+    private val baseDatos = BaseDatos(context)
+
+    fun insertar(producto: Producto): Boolean {
+        val valores = ContentValues()
+        valores.put("codigo", producto.codigoBarras)
+        valores.put("nombre", producto.nombre)
+        valores.put("precio", producto.precio)
+
+        val db = baseDatos.writableDatabase
+        val resultado = db.insert("productos", null, valores)
+        return resultado != -1L
+    }
+
+    fun buscarPorCodigo(codigo: String): Producto? {
+        val db = baseDatos.readableDatabase
+        val cursor = db.rawQuery(
+            "SELECT codigo, nombre, precio FROM productos WHERE codigo = ?",
+            arrayOf(codigo)
+        )
+
+        var producto: Producto? = null
+        if (cursor.moveToFirst()) {
+            producto = Producto(
+                cursor.getString(0),
+                cursor.getString(1),
+                cursor.getInt(2)
+            )
+        }
+        cursor.close()
+        return producto
+    }
+}
