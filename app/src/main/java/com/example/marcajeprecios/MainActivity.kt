@@ -11,11 +11,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -55,6 +57,7 @@ fun PantallaEscaneo(modifier: Modifier = Modifier) {
     var productoEncontrado by remember { mutableStateOf<Producto?>(null) }
     var mensaje by remember { mutableStateOf("") }
     var editando by remember { mutableStateOf(false) }
+    var confirmandoEliminar by remember { mutableStateOf(false) }
 
     var nombreFormulario by remember { mutableStateOf("") }
     var precioFormulario by remember { mutableStateOf("") }
@@ -114,6 +117,15 @@ fun PantallaEscaneo(modifier: Modifier = Modifier) {
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text("Editar producto")
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                OutlinedButton(
+                    onClick = { confirmandoEliminar = true },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Eliminar producto")
                 }
             } else {
                 val titulo = if (producto == null) "Producto no encontrado. Agrégalo:" else "Editar producto:"
@@ -175,6 +187,35 @@ fun PantallaEscaneo(modifier: Modifier = Modifier) {
                     }
                 }
             }
+        }
+
+        if (confirmandoEliminar) {
+            AlertDialog(
+                onDismissRequest = { confirmandoEliminar = false },
+                title = { Text("Eliminar producto") },
+                text = { Text("¿Seguro que quieres eliminar este producto?") },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            if (dao.eliminar(codigoEscaneado)) {
+                                productoEncontrado = null
+                                codigoEscaneado = ""
+                                mensaje = "Producto eliminado 🗑️"
+                            } else {
+                                mensaje = "No se pudo eliminar."
+                            }
+                            confirmandoEliminar = false
+                        }
+                    ) {
+                        Text("Eliminar")
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { confirmandoEliminar = false }) {
+                        Text("Cancelar")
+                    }
+                }
+            )
         }
     }
 }

@@ -45,4 +45,9 @@ class ProductoDAO(context: Context) {
         val filas = db.update("productos", valores, "codigo = ?", arrayOf(producto.codigoBarras))
         return filas > 0
     }
+    fun eliminar(codigo: String): Boolean {
+        val db = baseDatos.writableDatabase
+        val filas = db.delete("productos", "codigo = ?", arrayOf(codigo))
+        return filas > 0
+    }
 }
