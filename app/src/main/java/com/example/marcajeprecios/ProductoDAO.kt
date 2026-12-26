@@ -36,4 +36,13 @@ class ProductoDAO(context: Context) {
         cursor.close()
         return producto
     }
+    fun actualizar(producto: Producto): Boolean {
+        val valores = ContentValues()
+        valores.put("nombre", producto.nombre)
+        valores.put("precio", producto.precio)
+
+        val db = baseDatos.writableDatabase
+        val filas = db.update("productos", valores, "codigo = ?", arrayOf(producto.codigoBarras))
+        return filas > 0
+    }
 }

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -53,9 +54,10 @@ fun PantallaEscaneo(modifier: Modifier = Modifier) {
     var codigoEscaneado by remember { mutableStateOf("") }
     var productoEncontrado by remember { mutableStateOf<Producto?>(null) }
     var mensaje by remember { mutableStateOf("") }
+    var editando by remember { mutableStateOf(false) }
 
-    var nombreNuevo by remember { mutableStateOf("") }
-    var precioNuevo by remember { mutableStateOf("") }
+    var nombreFormulario by remember { mutableStateOf("") }
+    var precioFormulario by remember { mutableStateOf("") }
 
     Column(modifier = modifier.padding(16.dp)) {
         Text(text = "Marcaje de precios", fontSize = 24.sp)
@@ -69,8 +71,9 @@ fun PantallaEscaneo(modifier: Modifier = Modifier) {
                     .addOnSuccessListener { codigo ->
                         codigoEscaneado = codigo.rawValue ?: ""
                         productoEncontrado = dao.buscarPorCodigo(codigoEscaneado)
-                        nombreNuevo = ""
-                        precioNuevo = ""
+                        nombreFormulario = ""
+                        precioFormulario = ""
+                        editando = false
                         mensaje = ""
                     }
                     .addOnFailureListener {
@@ -94,16 +97,33 @@ fun PantallaEscaneo(modifier: Modifier = Modifier) {
             Spacer(modifier = Modifier.height(8.dp))
 
             val producto = productoEncontrado
-            if (producto != null) {
+
+            if (producto != null && !editando) {
                 Text(text = producto.nombre, fontSize = 20.sp)
                 Text(text = producto.precioFormateado(), fontSize = 32.sp)
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Button(
+                    onClick = {
+                        nombreFormulario = producto.nombre
+                        precioFormulario = producto.precio.toString()
+                        editando = true
+                        mensaje = ""
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Editar producto")
+                }
             } else {
-                Text(text = "Producto no encontrado. Agrégalo:", fontSize = 18.sp)
+                val titulo = if (producto == null) "Producto no encontrado. Agrégalo:" else "Editar producto:"
+                Text(text = titulo, fontSize = 18.sp)
+
                 Spacer(modifier = Modifier.height(8.dp))
 
                 OutlinedTextField(
-                    value = nombreNuevo,
-                    onValueChange = { nombreNuevo = it },
+                    value = nombreFormulario,
+                    onValueChange = { nombreFormulario = it },
                     label = { Text("Nombre del producto") },
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -111,8 +131,8 @@ fun PantallaEscaneo(modifier: Modifier = Modifier) {
                 Spacer(modifier = Modifier.height(8.dp))
 
                 OutlinedTextField(
-                    value = precioNuevo,
-                    onValueChange = { precioNuevo = it },
+                    value = precioFormulario,
+                    onValueChange = { precioFormulario = it },
                     label = { Text("Precio") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth()
@@ -122,22 +142,37 @@ fun PantallaEscaneo(modifier: Modifier = Modifier) {
 
                 Button(
                     onClick = {
-                        val precio = precioNuevo.toIntOrNull()
-                        if (nombreNuevo.isBlank() || precio == null) {
+                        val precio = precioFormulario.toIntOrNull()
+                        if (nombreFormulario.isBlank() || precio == null) {
                             mensaje = "Escribe un nombre y un precio válido."
                         } else {
-                            val nuevo = Producto(codigoEscaneado, nombreNuevo.trim(), precio)
-                            if (dao.insertar(nuevo)) {
-                                productoEncontrado = nuevo
-                                mensaje = "Producto guardado ✅"
+                            val datos = Producto(codigoEscaneado, nombreFormulario.trim(), precio)
+                            val ok = if (producto == null) dao.insertar(datos) else dao.actualizar(datos)
+                            if (ok) {
+                                productoEncontrado = datos
+                                mensaje = if (producto == null) "Producto guardado ✅" else "Cambios guardados ✅"
+                                editando = false
                             } else {
-                                mensaje = "No se pudo guardar el producto."
+                                mensaje = "No se pudo guardar."
                             }
                         }
                     },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Guardar producto")
+                    Text("Guardar")
+                }
+
+                if (editando) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedButton(
+                        onClick = {
+                            editando = false
+                            mensaje = ""
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Cancelar")
+                    }
                 }
             }
         }
