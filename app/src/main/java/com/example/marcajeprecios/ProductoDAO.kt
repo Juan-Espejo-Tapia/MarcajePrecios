@@ -50,4 +50,16 @@ class ProductoDAO(context: Context) {
         val filas = db.delete("productos", "codigo = ?", arrayOf(codigo))
         return filas > 0
     }
+    fun listarTodos(): List<Producto> {
+        val db = baseDatos.readableDatabase
+        val cursor = db.rawQuery("SELECT codigo, nombre, precio FROM productos ORDER BY nombre", null)
+
+        val lista = mutableListOf<Producto>()
+        while (cursor.moveToNext()) {
+            lista.add(Producto(cursor.getString(0), cursor.getString(1), cursor.getInt(2)))
+        }
+        cursor.close()
+        return lista
+    }
+
 }

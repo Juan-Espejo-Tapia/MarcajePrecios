@@ -39,7 +39,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             MarcajePreciosTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    PantallaEscaneo(
+                    AppMarcaje(
                         modifier = Modifier.padding(innerPadding)
                     )
                 }
